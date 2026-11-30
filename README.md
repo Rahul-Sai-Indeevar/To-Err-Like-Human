@@ -15,8 +15,8 @@ The signal-processing experiments start with a spatial FFT low-pass sweep, then 
 | [`scripts/`](scripts/) | Experiment entry points. [Haar diagnostics](scripts/run_wavelet_sp_checks.py) verify tone response, alias cancellation, and grid averaging. [Wavelet training](scripts/run_wavelet_study.py) fits the paired classifiers, and the [spatial-frequency runner](scripts/run_fft_lowpass.py) evaluates archived checkpoints on filtered inputs. |
 | [`tests/`](tests/) | Checks for metric and loss behavior, transform identities, and training and checkpoint workflows. |
 | [`docs/wavelet_study/`](docs/wavelet_study/) | The [training protocol](docs/wavelet_study/STUDY_PLAN.md), [signal-processing derivations](docs/wavelet_study/SIGNAL_PROCESSING.md), [filter measurements](docs/wavelet_study/wavelet_sp_experiments.md), and [recognition findings](results/wavelet/summary.csv). |
-| [`docs/plots/`](docs/plots/) | Archived supervised and semi-supervised baseline figures. |
-| [`results/`](results/) | Saved FI, spatial FFT, and wavelet measurements with plots, seed tables, and input fingerprints. |
+| [`docs/plots/`](docs/plots/) | Generated supervised, semi-supervised, and t-SNE figures. Rebuild them with [`scripts/generate_plots.py`](scripts/generate_plots.py). |
+| [`results/`](results/) | Saved FI and EmoSet runs, spatial FFT, and wavelet measurements with plots, seed tables, and input fingerprints. |
 | [`pyproject.toml`](pyproject.toml) | Package dependencies, command-line entry points, and test discovery settings. |
 | `data/`, `runs/`, `outputs/`, `work/` | Local datasets, checkpoints, generated outputs, and temporary files. These directories are Git-ignored. |
 
@@ -24,7 +24,7 @@ The signal-processing experiments start with a spatial FFT low-pass sweep, then 
 
 ### 1. Baseline paper reproduction
 
-The FI and EmoSet tables report historical single runs in percent. ACC measures exact-label accuracy, ACC2 measures polarity accuracy, and the supervised table lists the paper's ACC, ECC, and EMC alongside the reproduced values. The FI baseline used a separate split from the matched-capacity Haar study below. [Paper implementation](https://github.com/ZhaoChenxi-nku/ECC) · [Prepared inputs](docs/DATA.md)
+The FI and EmoSet tables report historical single runs in percent. ACC measures exact-label accuracy, ACC2 measures polarity accuracy, and the supervised table lists the paper's ACC, ECC, and EMC alongside the reproduced values. Values are rounded from the run `results.json` files archived under `results/fi/` and `results/emoset/`; each folder also has a flat `all_results.csv` table. The FI baseline used a separate split from the matched-capacity Haar study below. [Paper implementation](https://github.com/ZhaoChenxi-nku/ECC) · [Prepared inputs](docs/DATA.md)
 
 #### Supervised learning (paper Table 4)
 
@@ -33,41 +33,46 @@ The FI and EmoSet tables report historical single runs in percent. ACC measures 
 | FI | CE | 0.0 | 62.47 | 73.42 | 48.39 | 84.70 | 67.3 / 77.0 / 51.5 |
 | FI | ListMLE | 0.2 | 62.09 | 74.39 | 55.92 | 87.69 | 67.3 / 77.5 / 54.9 |
 | FI | ListMLE | 1.0 | 60.05 | 72.90 | 54.95 | 87.52 | 65.7 / 76.2 / 57.3 |
-| EmoSet | CE | 0.0 | 75.01 | 83.61 | 59.97 | 87.69 | 76.3 / 84.0 / 58.5 |
-| EmoSet | ListMLE | 0.2 | 75.01 | 83.61 | 59.97 | 87.69 | 75.5 / 84.1 / 60.1 |
+| EmoSet | CE | 0.0 | 76.00 | 84.00 | 57.39 | 93.75 | 76.3 / 84.0 / 58.5 |
+| EmoSet | ListMLE | 0.2 | 75.01 | 83.61 | 59.97 | 94.06 | 75.5 / 84.1 / 60.1 |
 | EmoSet | ListMLE | 1.0 | 73.87 | 82.92 | 60.69 | 93.67 | 74.5 / 83.3 / 61.3 |
 
 On FI, adding ListMLE at α = 0.2 raised EMC from 48.39% to 55.92%, while exact-label accuracy went from 62.47% to 62.09%.
 
+On EmoSet, CE has the highest exact accuracy (76.00%). ListMLE at α = 0.2 raises EMC from 57.39% to 59.97% and ACC2 from 93.75% to 94.06%, at a cost of about one ACC point. At α = 1.0, EMC reaches 60.69% but ACC falls to 73.87%.
+
 ![Paper and reproduced accuracy for FI and EmoSet across the three supervised settings](docs/plots/paper_vs_ours_acc.png)
+
+![Supervised ACC, ECC, and EMC for FI and EmoSet by alpha](docs/plots/supervised_metrics.png)
+
+![t-SNE of ResNet-50 penultimate features on EmoSet test images](docs/plots/tsne_fig4.png)
+
+The t-SNE panels use real features from the CE and CE + ListMLE checkpoints (2,400 class-balanced EmoSet test images; PCA-50 then t-SNE). The CE model has slightly tighter exact-class structure (2-D silhouette 0.20 vs 0.18), while the ListMLE model separates positive from negative emotions better (0.36 vs 0.31).
 
 #### Semi-supervised learning (paper Section 4.2.1)
 
 | Dataset | Labels | Rule | ACC | ECC | EMC | ACC2 |
 |---------|--------|------|-----|-----|-----|------|
-| EmoSet | 800 | ratio | 45.77 | 61.63 | 48.35 | 77.66 |
-| EmoSet | 8000 | ratio | 44.87 | 60.70 | 47.26 | 75.89 |
+| FI | 80 | ratio | 29.08 | 48.94 | 45.24 | 69.00 |
 | FI | 800 | ratio | 34.11 | 53.28 | 48.43 | 71.01 |
 | FI | 800 | fixed | 38.94 | 56.14 | 46.01 | 72.68 |
-| EmoSet | 4000 | ratio | 44.87 | 60.70 | 47.26 | 75.89 |
-| EmoSet | 8000 | fixed | 39.54 | 56.87 | 47.26 | 75.89 |
+| FI | 1600 | ratio | 32.41 | 51.30 | 45.38 | 69.97 |
+| EmoSet | 4000* | fixed* | 27.66 | 48.00 | 46.09 | 65.02 |
+| EmoSet | 4000* | ratio* | 45.77 | 61.63 | 48.35 | 77.66 |
+| EmoSet | 8000* | fixed* | 39.54 | 56.87 | 47.20 | 73.00 |
+| EmoSet | 8000* | ratio* | 44.87 | 60.70 | 47.26 | 75.89 |
 
-`fixed` uses the FixMatch threshold, and `ratio` uses the EMC-adaptive threshold. At 800 labeled FI examples, the fixed rule had higher ACC and ECC, and the adaptive rule had higher EMC.
+`fixed` uses the FixMatch threshold, and `ratio` uses the EMC-adaptive threshold. At 800 labeled FI examples, the fixed rule had higher ACC and ECC, while the adaptive rule had higher EMC. The 1,600-label adaptive run did not improve on 800 labels (32.41% vs 34.11% ACC), and the 80-label adaptive run reached 29.08%. Fixed-threshold FI runs are available only at 800 labels.
 
 ![EmoSet semi-supervised ACC, ECC, and EMC by threshold rule and label budget](docs/plots/ssl_results.png)
 
-The saved EmoSet plot displays the 8,000-label comparison. The table also records the 800- and 4,000-label runs.
+![FI semi-supervised ACC, ECC, and EMC by threshold rule and label budget](docs/plots/ssl_fi_results.png)
 
-<details>
-<summary>Additional archived baseline plots</summary>
+The saved EmoSet plot shows the 4,000- and 8,000-label runs for both rules. The run labels come from the directory names; the metadata caveat below applies.
 
-The supervised metrics and FI semi-supervised plots below have empty bars in the committed images. The tables above contain the recorded scores.
+**EmoSet SSL metadata caveat (\*).** The EmoSet label counts and rules above come from the run directory names. Their saved `config.json` and `results.json` files all record `n_labeled: 800` and `rule: ratio`, and every `history.jsonl` shows the adaptive threshold moving from 0.95 to 0.98. The 4,000/8,000 and fixed comparisons are therefore not verified by the saved metadata. Treat these as 800-label adaptive runs until they are rerun with explicit `--set ssl.n_labeled=... ssl.rule=...` overrides.
 
-![Archived supervised ACC, ECC, and EMC plot for FI and EmoSet](docs/plots/supervised_metrics.png)
-
-![Archived FI semi-supervised metrics plot by threshold rule and label budget](docs/plots/ssl_fi_results.png)
-
-</details>
+**Why the EmoSet SSL scores are low.** The saved configs and results record only 800 labels (100 per class), not the 4,000/8,000 in the directory names. They also record the FI threshold constant `eps=0.5` instead of the EmoSet value `eps=0.4`. With EMC around 0.42–0.45, the threshold update clips to `tau_max=0.98` after the first epoch, so few pseudo-labels are retained. The 50-epoch schedule is also short: validation accuracy drops to 9–17% early and only recovers to about 45% by the final epoch, with pseudo-label accuracy around 60%. The 4,000-fixed run is an additional EMA/checkpoint-selection outlier: on a 160-image spot check, its final raw model scored about 41% while the saved EMA-best checkpoint scored about 28%; the other three runs had raw/EMA gaps within about 2 points.
 
 ### 2. Spatial FFT low-pass filtering
 
@@ -143,3 +148,15 @@ python scripts/run_wavelet_study.py --config local/wavelet.yaml --out runs/wavel
 ```
 
 Haar diagnostics perform no training. The real-crop run uses the fixed test rows selected per class by the recorded seed. The training entry point runs the **48 fits in the reported comparison** (two methods × eight seeds × three datasets), selecting the best clean validation ECC before evaluating test. It verifies completed checkpoint identities on retry. A partial fit restarts from its recorded initialization. `--stage train` followed by `--stage evaluate` separates fitting from held-out evaluation. [Dataset and checkpoint locations](docs/DATA.md) · [Theory and protocol](docs/wavelet_study/SIGNAL_PROCESSING.md)
+
+### 4. Regenerate the result figures
+
+`scripts/generate_plots.py` is the single figure entry point. It reads the archived `results/fi/` and `results/emoset/` runs (and, when present, live `fi_results/`, `fi_ssl_results/`, and `emoset_results/` directories), writes the summary charts into `docs/plots/`, and extracts the real EmoSet t-SNE features from the saved ResNet-50 checkpoints.
+
+```console
+python scripts/generate_plots.py
+python scripts/generate_plots.py --skip-tsne          # summary charts only
+python scripts/generate_plots.py --tsne-n-per-class 100
+```
+
+t-SNE features are cached under `emoset_results/.tsne_cache`, so later runs only rerun the projection. The EmoSet t-SNE needs the images referenced by `EmoSet_kaggle/EmoSet_splits/test.csv`; set `--cache-dir` to reuse features from another location.

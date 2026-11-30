@@ -1,0 +1,35 @@
+{
+  "seed": 0,
+  "amp": true,
+  "output_dir": "/kaggle/working/runs/emoset_r50_a0",
+  "data": {
+    "root": "data/EmoSet",
+    "splits_dir": "data/EmoSet_splits",
+    "image_size": 224,
+    "resize": 256,
+    "num_workers": 8
+  },
+  "model": {
+    "name": "resnet50",
+    "pretrained": true
+  },
+  "loss": {
+    "alpha": 0.0,
+    "listmle_reduction": "sum",
+    "polarity_C": 4,
+    "switch_epoch": 0
+  },
+  "optim": {
+    "lr": 0.001,
+    "momentum": 0.9,
+    "weight_decay": 0.0001,
+    "batch_size": 64,
+    "epochs": 80,
+    "decay_epoch": 60,
+    "lr_after_decay": 0.0002,
+    "warmup_epochs": 1
+  },
+  "eval": {
+    "select_by": "acc"
+  }
+}

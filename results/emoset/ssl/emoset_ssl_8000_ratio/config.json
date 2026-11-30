@@ -1,0 +1,42 @@
+{
+  "seed": 0,
+  "output_dir": "/kaggle/working/runs/emoset_ssl_n8000_ratio",
+  "data": {
+    "root": "data/EmoSet",
+    "splits_dir": "data/EmoSet_splits",
+    "image_size": 224,
+    "resize": 256,
+    "num_workers": 8
+  },
+  "model": {
+    "name": "resnet50",
+    "pretrained": true
+  },
+  "loss": {
+    "alpha": 0.0,
+    "listmle_reduction": "sum",
+    "polarity_C": 4
+  },
+  "optim": {
+    "lr": 0.01,
+    "momentum": 0.9,
+    "weight_decay": 0.0005,
+    "batch_size": 16,
+    "epochs": 50
+  },
+  "ssl": {
+    "n_labeled": 800,
+    "mu": 2,
+    "iters_per_epoch": 256,
+    "lambda_u": 1.0,
+    "ema_decay": 0.999,
+    "tau": 0.95,
+    "eps": 0.5,
+    "tau_min": 0.7,
+    "tau_max": 0.98,
+    "rule": "ratio"
+  },
+  "eval": {
+    "select_by": "acc"
+  }
+}

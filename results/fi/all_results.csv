@@ -1,0 +1,8 @@
+run,split,loss,alpha,labels,rule,best_epoch,acc,ecc,emc,acc2
+fi_r50_a0,supervised,CE,0.0,,,4,62.47,73.42,48.39,84.7
+fi_r50_a0.2,supervised,ListMLE,0.2,,,71,62.09,74.39,55.92,87.69
+fi_r50_a1.0,supervised,ListMLE,1.0,,,78,60.05,72.9,54.95,87.52
+fi_ssl_n1600_ratio,ssl,CE,0.0,1600,ratio,27,32.41,51.3,45.38,69.97
+fi_ssl_n800_fixed,ssl,CE,0.0,800,fixed,42,38.94,56.14,46.01,72.68
+fi_ssl_n800_ratio,ssl,CE,0.0,800,ratio,42,34.11,53.28,48.43,71.01
+fi_ssl_n80_ratio,ssl,CE,0.0,80,ratio,46,29.08,48.94,45.24,69.0

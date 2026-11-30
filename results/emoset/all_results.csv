@@ -1,0 +1,8 @@
+run,split,loss,alpha,labels,rule,best_epoch,acc,ecc,emc,acc2
+emoset_r50_a0,supervised,CE,0.0,,,78,76.0,84.0,57.39,93.75
+emoset_r50_a0.2,supervised,ListMLE,0.2,,,70,75.01,83.61,59.97,94.06
+emoset_r50_a1.0,supervised,ListMLE,1.0,,,73,73.87,82.92,60.69,93.67
+emoset_ssl_4000_fixed,ssl,CE,0.0,800,ratio,47,27.66,48.0,46.09,65.02
+emoset_ssl_4000_ratio,ssl,CE,0.0,800,ratio,49,45.77,61.63,48.35,77.66
+emoset_ssl_8000_fixed,ssl,CE,0.0,800,ratio,49,39.54,56.87,47.2,73.0
+emoset_ssl_8000_ratio,ssl,CE,0.0,800,ratio,44,44.87,60.7,47.26,75.89
