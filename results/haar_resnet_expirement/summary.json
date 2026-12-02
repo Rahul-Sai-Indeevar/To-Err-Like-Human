@@ -1,0 +1,70 @@
+{
+  "mean_ecc": {
+    "flat_haar": 47.533300451379546,
+    "deep_unmixed_haar": 47.607105491286276,
+    "frozen_haar_1x1": 56.95475742085912,
+    "learned_3x3_1x1": 57.486279257465696
+  },
+  "mixing_gain_vs_unmixed": {
+    "n_seed_pairs": 5,
+    "differences": [
+      8.512689444892835,
+      10.082877469883115,
+      9.186620034077663,
+      9.763324664454608,
+      9.192748034555954
+    ],
+    "mean_difference": 9.347651929572836,
+    "sample_sd_difference": 0.6042411059605683,
+    "standard_error_difference": 0.2702248375454968,
+    "t95": [
+      8.597387502066772,
+      10.0979163570789
+    ],
+    "t95_note": "Student t95 over independent seed-pair differences; normality assumption, fragile for small n",
+    "exact_signflip": {
+      "p_two_sided": 0.0625,
+      "assignments": 32,
+      "assumption": "Treatment-label exchangeability within seed pairs / sign symmetry under the null"
+    },
+    "positive_pairs": 5,
+    "negative_pairs": 0,
+    "zero_pairs": 0,
+    "leave_one_out_mean_range": [
+      9.163845544495265,
+      9.556392550742835
+    ],
+    "unit": "paired independently trained seed, not test image"
+  },
+  "learned_spatial_vs_frozen_haar": {
+    "n_seed_pairs": 5,
+    "differences": [
+      1.5557648043523784,
+      0.08340059187516147,
+      0.6790123456790056,
+      -0.141018742713662,
+      0.4804501838400057
+    ],
+    "mean_difference": 0.5315218366065778,
+    "sample_sd_difference": 0.6569929416994363,
+    "standard_error_difference": 0.29381617567549917,
+    "t95": [
+      -0.2842426461755968,
+      1.3472863193887523
+    ],
+    "t95_note": "Student t95 over independent seed-pair differences; normality assumption, fragile for small n",
+    "exact_signflip": {
+      "p_two_sided": 0.1875,
+      "assignments": 32,
+      "assumption": "Treatment-label exchangeability within seed pairs / sign symmetry under the null"
+    },
+    "positive_pairs": 4,
+    "negative_pairs": 1,
+    "zero_pairs": 0,
+    "leave_one_out_mean_range": [
+      0.2754610946701277,
+      0.6996569814366378
+    ],
+    "unit": "paired independently trained seed, not test image"
+  }
+}
